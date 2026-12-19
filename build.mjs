@@ -67,14 +67,18 @@ const header = (rows.shift() || []).map(h => h.trim().toLowerCase());
 const col = name => header.indexOf(name);
 const C = { state: col('state'), date: col('date'), title: col('headline'), summary: col('summary'),
             event: col('event reported'), url: col('link') };
+// Safeguard: if the published tab has an "Approved" column (for example, the Queue tab
+// was published by mistake), only rows ticked TRUE are used.
+const APPROVED = col('approved');
 for (const [k, i] of Object.entries(C)) {
   if (i < 0 && k !== 'summary' && k !== 'event') throw new Error(`The Approved tab is missing the "${k}" column.`);
 }
 
 const byState = Object.fromEntries(STATES.map(s => [slug(s), []]));
-let skipped = 0;
+let skipped = 0, unapproved = 0;
 for (const r of rows) {
   const get = i => (i >= 0 ? (r[i] || '').trim() : '');
+  if (APPROVED >= 0 && get(APPROVED).toUpperCase() !== 'TRUE') { unapproved++; continue; }
   const state = slug(get(C.state));
   const story = { date: toISO(get(C.date)), title: get(C.title), summary: get(C.summary),
                   event: toISO(get(C.event)), url: get(C.url) };
@@ -96,5 +100,6 @@ for (const [state, stories] of Object.entries(byState)) {
 await copyFile('sotu-feed.js', 'site/sotu-feed.js');
 await copyFile('index.html', 'site/index.html');
 
+if (APPROVED >= 0) console.log(`Note: the published tab has an Approved column; left out ${unapproved} row(s) not ticked. Publishing the Approved tab is recommended.`);
 console.log(`Built ${Object.keys(byState).length} state files with ${total} stories.` +
             (skipped ? ` Skipped ${skipped} row(s) missing a known state, a date, a headline or a link.` : ''));
