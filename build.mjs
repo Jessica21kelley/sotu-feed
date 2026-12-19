@@ -22,6 +22,7 @@ const pad = n => String(n).padStart(2, '0');
 function toISO(value) {
   const v = String(value || '').trim();
   if (!v) return '';
+  if (/^\d{5}(\.\d+)?$/.test(v)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 86400000); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; } // Sheets date number, e.g. 46374 = 2026-12-18
   let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
   m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
