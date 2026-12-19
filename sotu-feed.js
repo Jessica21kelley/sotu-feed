@@ -30,6 +30,7 @@
     if (document.getElementById('sotu-feed-css')) return;
     var css =
       '.sotu-feed .sotu-month{text-transform:uppercase;margin:2em 0 .25em;padding-bottom:.3em;border-bottom:2px solid currentColor}' +
+      '.sotu-feed .sotu-latest + .sotu-month,.sotu-feed > .sotu-month:first-child{margin-top:.15em !important}' +
       '.sotu-feed article{padding:1.25em 0;border-bottom:1px solid rgba(127,127,127,.35)}' +
       '.sotu-feed .sotu-day{font-size:1.6em;font-weight:700;line-height:1;margin:0 0 .4em}' +
       '.sotu-feed .sotu-title{font-weight:700;margin:0 0 .4em}' +
