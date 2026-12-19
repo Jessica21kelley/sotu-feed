@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
       - name: Build state feeds from the Google Sheet
-        run: node scripts/build.mjs
+        run: node build.mjs
         env:
           SHEET_CSV_URL: ${{ vars.SHEET_CSV_URL }}
       - uses: actions/configure-pages@v5
