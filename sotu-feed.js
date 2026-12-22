@@ -66,7 +66,7 @@
     var latest = stories.length > 8 ? '<a class="sotu-latest" href="#' + id + '">Jump to latest \u2193</a>' : '';
     var menu = months.length > 1
       ? '<select class="sotu-jump" aria-label="Jump to month"><option value="">Jump to month</option>' +
-        months.slice().reverse().map(function (k) { return '<option value="' + monthId(k) + '">' + esc(k) + '</option>'; }).join('') +
+        months.map(function (k) { return '<option value="' + monthId(k) + '">' + esc(k) + '</option>'; }).join('') +
         '</select>'
       : '';
     var html = latest || menu ? '<div class="sotu-bar">' + latest + menu + '</div>' : '';
