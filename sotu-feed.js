@@ -49,6 +49,8 @@
         'cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}' +
       '.sotu-top.sotu-show{opacity:1;transform:none;pointer-events:auto}' +
       '.sotu-top:hover,.sotu-top:focus{background:#8f0d0d}' +
+      // Phones: sit above Safari's/Chrome's bottom toolbar so it isn't hidden behind it
+      '@media (max-width:767px){.sotu-top{right:12px;bottom:calc(96px + env(safe-area-inset-bottom, 0px))}}' +
       '@media print{.sotu-top{display:none}}';
     var el = document.createElement('style');
     el.id = 'sotu-feed-css';
