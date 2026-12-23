@@ -43,7 +43,13 @@
       '.sotu-feed p{margin:0 0 .5em}' +
       '.sotu-feed .sotu-event{opacity:.75}' +
       '.sotu-feed .sotu-more{font-weight:700}' +
-      '.sotu-feed .sotu-latest{display:inline-block;font-weight:700}';
+      '.sotu-feed .sotu-latest{display:inline-block;font-weight:700}' +
+      '.sotu-top{position:fixed;right:16px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:.4em;' +
+        'padding:.7em 1em;border:1px solid #000;border-radius:999px;background:#bd1111;color:#fff;font:inherit;font-weight:700;font-size:15px;line-height:1;' +
+        'cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}' +
+      '.sotu-top.sotu-show{opacity:1;transform:none;pointer-events:auto}' +
+      '.sotu-top:hover,.sotu-top:focus{background:#8f0d0d}' +
+      '@media print{.sotu-top{display:none}}';
     var el = document.createElement('style');
     el.id = 'sotu-feed-css';
     el.textContent = css;
@@ -83,12 +89,41 @@
         '</article>';
     });
     el.innerHTML = html;
+    addTopButton(el, stories.length > 8 || months.length > 1);
     var sel = el.querySelector('.sotu-jump');
     if (sel) sel.addEventListener('change', function () {
       var target = sel.value && document.getElementById(sel.value);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       sel.selectedIndex = 0;   // back to "Jump to month" so the same month can be picked again
     });
+  }
+
+  // Floating "Top" button: shows once you've scrolled down into the stories,
+  // and takes you back to the top of the feed (Jump to latest / Jump to month).
+  function addTopButton(el, worthIt) {
+    if (!worthIt || document.querySelector('.sotu-top')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sotu-top';
+    btn.setAttribute('aria-label', 'Back to top of the news');
+    btn.innerHTML = '<span aria-hidden="true">\u2191</span> Top';
+    document.body.appendChild(btn);
+    btn.addEventListener('click', function () {
+      var y = el.getBoundingClientRect().top + window.pageYOffset - 110;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    });
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var r = el.getBoundingClientRect();
+      var show = r.top < -300 && r.bottom > window.innerHeight * 0.5;
+      btn.classList.toggle('sotu-show', show);
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 
   function load(el) {
